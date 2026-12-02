@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Cloud Quick-Save</title>
+  <link rel="stylesheet" href="ui.css" />
+</head>
+<body>
+  <header>
+    <h2>Cloud Quick-Save</h2>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="#" id="sidePanelLink" data-i18n="open_sidepanel">📌 Mở Thanh bên</a>
+      <a href="#" id="optionsLink" data-i18n="options">Cài đặt</a>
+    </div>
+  </header>
+  <p class="sub" data-i18n="subtitle">Chuột phải vào văn bản, ảnh, liên kết hoặc trang để lưu lên Google Drive.</p>
+
+  <button id="loginBtn" type="button" data-i18n="login">Đăng nhập Google Drive</button>
+  <div id="connectedRow" class="row hidden">
+    <button id="openBtn" type="button" data-i18n="open_folder">Mở thư mục Drive</button>
+    <button id="logoutBtn" type="button" class="secondary" data-i18n="logout">Ngắt kết nối</button>
+  </div>
+  <div id="status"></div>
+
+  <section>
+    <label for="subjectSel" data-i18n="current_subject">Thư mục mặc định</label>
+    <select id="subjectSel"></select>
+    <small data-i18n="current_subject_hint">Dùng cho phím tắt, lưu cả trang, chụp màn hình, quét ảnh và ghi chú.</small>
+
+    <label style="margin-top:8px" data-i18n="note_label">Ghi chú &amp; thẻ cho lần lưu kế tiếp</label>
+    <input id="noteInput" type="text" data-i18n-placeholder="note_placeholder" />
+    <input id="tagsInput" type="text" data-i18n-placeholder="tags_placeholder" />
+  </section>
+
+  <button id="savePagePdfBtn" type="button" class="secondary" data-i18n="save_page_pdf_btn">🖨️ Lưu cả trang thành PDF</button>
+  <button id="savePdfBtn" type="button" class="secondary" data-i18n="save_pdf_btn">📄 Lưu PDF đang mở lên Drive</button>
+
+  <!-- Khối quét ảnh kiểu Imageye -->
+  <section id="scannerSec">
+    <div class="sec-title" data-i18n="scan_title">Quét ảnh trên trang (Imageye → Drive)</div>
+    <button id="scanBtn" type="button" class="secondary" data-i18n="scan_btn">🔍 Quét toàn bộ ảnh trang này</button>
+
+    <div id="scannerPanel" class="hidden">
+      <div class="iye-topbar">
+        <div class="iye-topbar-left">
+          <span id="scanCount" class="muted">Found 0 images</span>
+          <button id="scanSelectAllBtn" type="button" class="secondary iye-sm-btn" data-i18n="scan_select_all">Select all</button>
+        </div>
+        <div class="iye-topbar-actions">
+          <button id="scanCaptureBtn" type="button" class="secondary iye-icon-btn" data-i18n-title="scan_capture_tooltip" title="Capture your image!">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+              <line x1="12" y1="9" x2="12" y2="15"/>
+              <line x1="9" y1="12" x2="15" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="iye-filters">
+        <select id="filterSize">
+          <option value="0" data-i18n="scan_size_all">Size: Tất cả</option>
+          <option value="64">&gt; 64 px</option>
+          <option value="150">&gt; 150 px</option>
+          <option value="400">&gt; 400 px</option>
+          <option value="800">&gt; 800 px</option>
+        </select>
+        <select id="filterType">
+          <option value="ALL" data-i18n="scan_type_all">Type: Tất cả</option>
+          <option value="PNG">PNG</option>
+          <option value="JPG">JPG</option>
+          <option value="SVG">SVG</option>
+          <option value="WEBP">WEBP</option>
+          <option value="GIF">GIF</option>
+        </select>
+        <select id="filterLayout">
+          <option value="ALL" data-i18n="scan_layout_all">Layout: Tất cả</option>
+          <option value="SQUARE" data-i18n="scan_layout_square">Vuông</option>
+          <option value="WIDE" data-i18n="scan_layout_wide">Ngang</option>
+          <option value="TALL" data-i18n="scan_layout_tall">Dọc</option>
+        </select>
+      </div>
+
+      <input id="filterUrl" type="search" data-i18n-placeholder="scan_url_placeholder" placeholder="Lọc theo URL..." />
+      <div id="imageGrid" class="iye-list"></div>
+      <button id="saveSelectedDriveBtn" type="button" disabled>Lưu 0 ảnh vào Drive</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title" data-i18n="session_title">Ghi chú buổi học</div>
+    <div id="sessionInfo" class="muted"></div>
+    <div class="row">
+      <button id="sessionUpload" type="button" data-i18n="session_upload">Tải lên Drive</button>
+      <button id="sessionClear" type="button" class="secondary" data-i18n="session_clear">Xóa</button>
+    </div>
+  </section>
+
+  <section id="queueSec" class="hidden">
+    <div id="queueInfo" class="muted"></div>
+    <button id="queueRetry" type="button" class="secondary" data-i18n="queue_retry">Thử lại ngay</button>
+  </section>
+
+  <section>
+    <div id="permInfo" class="muted"></div>
+    <button id="permBtn" type="button" class="secondary"></button>
+  </section>
+
+  <section>
+    <div class="sec-title" data-i18n="recent">Đã lưu gần đây</div>
+    <input id="searchInput" type="search" data-i18n-placeholder="search_placeholder" />
+    <ul id="history"></ul>
+    <div id="emptyHistory" class="empty" data-i18n="empty_history">Chưa có mục nào.</div>
+  </section>
+
+  <footer>
+    <small data-i18n="privacy_note">Extension chỉ truy cập các file do chính nó tạo (quyền drive.file).</small>
+    <button id="wipeBtn" type="button" class="danger" data-i18n="wipe">Xóa toàn bộ dữ liệu cục bộ</button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

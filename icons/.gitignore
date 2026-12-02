@@ -1,0 +1,26 @@
+# Khóa và bí mật (quan trọng)
+*.pem
+*.key
+.env
+config.local.js
+client_secret*.json
+credentials.json
+token*.json
+
+# Python (setup_key.py)
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Node và build
+node_modules/
+dist/
+*.zip
+*.crx
+
+# Editor và hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
